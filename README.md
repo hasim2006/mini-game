@@ -79,41 +79,31 @@ The project follows a modular, domain-driven structure separating core pages, ga
 
 ```
 mini-game/
-├── index.html                  # Arcade Homepage & Game Catalog
-├── about.html                  # About & Platform Overview
-├── contact.html                # Contact & User Feedback Form
-├── privacy.html                # GDPR / CCPA Legal Privacy Policy
-├── terms.html                  # Terms of Service & Disclaimer
-├── robots.txt                  # Search Engine Crawler Directives
-├── sitemap.xml                 # XML Sitemap for Search Indexing
-├── vercel.json                 # Vercel Deployment & Caching Config
+├── .github/workflows/ci.yml    # GitHub Actions syntax & structure checks
 ├── LICENSE                     # CC0 1.0 Universal License
-│
-├── assets/                     # Vector SVGs & Artwork
-│   ├── favicon.svg             # Arcade Pixel Joystick Icon
-│   ├── logo.svg                # Full Brand Vector Logo
-│   ├── fruit-blade-thumb.svg   # Fruit Blade Game Cover Card
-│   └── memory-match-thumb.svg  # Memory Matrix Game Cover Card
-│
-├── css/                        # Modular Stylesheets
-│   ├── main.css                # Global Theme Variables, Layout, Responsive Grid
-│   ├── fruit-slice.css         # Fruit Blade Canvas Stage, HUD, Overlay Dialogs
-│   ├── memory-match.css        # Memory Match 3D Cards, Board, Victory Modals
-│   └── music-player.css        # Floating Audio Player & Equalizer Animations
-│
-├── js/                         # Game & Platform Logic Modules
-│   ├── theme.js                # Dual-State Theme Engine & Cross-Tab Sync
-│   ├── audio.js                # Web Audio API Procedural Synthesizer
-│   ├── music-player.js         # Custom Music Deck & User File Uploader
-│   ├── db.js                   # Client Storage & High Score Persistence
-│   ├── fruit-slice.js          # Fruit Blade Physics, Slicing & Splatter Engine
-│   └── memory-match.js         # Memory Matrix Match Algorithm & Timer Engine
-│
-└── games/                      # Game Stage Viewports
-    ├── fruit-slice/
-    │   └── index.html          # Fruit Blade Game Arena
-    └── memory-match/
-        └── index.html          # Memory Matrix Game Arena
+├── README.md
+├── vercel.json                 # Vercel Deployment & Caching Config
+├── frontend/
+│   ├── index.html              # Arcade Homepage & Game Catalog
+│   ├── about.html              # About & Platform Overview
+│   ├── contact.html            # Contact & User Feedback Form
+│   ├── privacy.html            # Privacy Policy
+│   ├── terms.html              # Terms of Service & Disclaimer
+│   ├── robots.txt              # Search Engine Crawler Directives
+│   ├── sitemap.xml             # XML Sitemap
+│   ├── assets/                 # Vector SVGs & Artwork
+│   ├── css/                    # Modular Stylesheets
+│   ├── js/                     # Theme, Audio, Music Player, DB & Game Engines
+│   └── games/                  # Fruit Blade & Memory Match Viewports
+├── backend/
+│   ├── package.json
+│   ├── README.md
+│   └── server.js               # Lightweight Node HTTP telemetry/leaderboard API
+└── database/
+    ├── migrations/001_initial_schema.sql
+    ├── arcade-db.js
+    ├── README.md
+    └── schema.json
 ```
 
 ---
@@ -168,7 +158,7 @@ No npm dependencies or compilers are required. You can run the arcade locally in
 **Mohammad Hasim**
 * GitHub: [@hasim2006](https://github.com/hasim2006)
 * Portfolio: [Mohammad Hasim](https://github.com/hasim2006/Portfolio)
-* Projects: [PulmoGuard](https://github.com/hasim2006/PulmoGuard) • [GeoFlux](https://github.com/hasim2006/GeoFlux) • [PhantomGrid](https://github.com/hasim2006/PhantomGrid-Predictive-Defense-SIH26153)
+* Featured Projects: [GeoFlux](https://github.com/hasim2006/GeoFlux) • [TORUS Verifier](https://github.com/hasim2006/torus-verifier-backend) • [LockPoint](https://github.com/hasim2006/LockPoint)
 
 ---
 

@@ -18,10 +18,11 @@ jobs:
         with:
           node-version: 20
 
-      - name: Syntax & Architecture Verification
+      - name: Syntax & Structure Verification
         run: |
-          echo "Verifying project modules..."
           node --check backend/server.js
           node --check database/arcade-db.js
+          for f in frontend/js/*.js; do node --check "$f"; done
           test -f frontend/index.html
-          echo "All modules verified successfully."
+          test -f frontend/games/fruit-slice/index.html
+          test -f frontend/games/memory-match/index.html
