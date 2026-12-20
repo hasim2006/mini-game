@@ -40,34 +40,52 @@ function parseJsonBody(req) {
   });
 }
 
-function sendJson(res, statusCode, payload) {
+const DEFAULT_ALLOWED_ORIGINS = [
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'https://mini-game-arcade-tan.vercel.app'
+];
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+const ORIGIN_ALLOWLIST = new Set(ALLOWED_ORIGINS.length > 0 ? ALLOWED_ORIGINS : DEFAULT_ALLOWED_ORIGINS);
+
+function corsHeaders(req) {
+  const origin = req.headers && req.headers.origin;
+  const headers = {
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Vary': 'Origin'
+  };
+  if (origin && ORIGIN_ALLOWLIST.has(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
+  return headers;
+}
+
+function sendJson(req, res, statusCode, payload) {
   res.writeHead(statusCode, {
     'Content-Type': 'application/json',
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+    ...corsHeaders(req)
   });
   res.end(JSON.stringify(payload));
 }
 
 const server = http.createServer(async (req, res) => {
-  const parsed = url.parse(req.url, true);
+  const parsed = new URL(req.url || '/', 'http://127.0.0.1');
   const path = parsed.pathname;
   const method = req.method;
 
   // Handle CORS preflight
   if (method === 'OPTIONS') {
-    res.writeHead(204, {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-    });
+    res.writeHead(204, corsHeaders(req));
     return res.end();
   }
 
   // Route: Health Check
   if (path === '/health' && method === 'GET') {
-    return sendJson(res, 200, {
+    return sendJson(req, res, 200, {
       status: 'healthy',
       service: 'mini-game-arcade-api',
       uptimeSeconds: process.uptime(),
@@ -80,7 +98,7 @@ const server = http.createServer(async (req, res) => {
     try {
       const data = await parseJsonBody(req);
       if (!data.gameId || typeof data.score !== 'number') {
-        return sendJson(res, 400, { error: 'Invalid gameId or score' });
+        return sendJson(req, res, 400, { error: 'Invalid gameId or score' });
       }
 
       const record = {
@@ -104,9 +122,9 @@ const server = http.createServer(async (req, res) => {
         inMemoryCache.leaderboards[data.gameId].length = 100;
       }
 
-      return sendJson(res, 201, { success: true, session: record });
+      return sendJson(req, res, 201, { success: true, session: record });
     } catch (err) {
-      return sendJson(res, 400, { error: 'Bad request payload' });
+      return sendJson(req, res, 400, { error: 'Bad request payload' });
     }
   }
 
@@ -114,7 +132,7 @@ const server = http.createServer(async (req, res) => {
   if (path.startsWith('/api/leaderboard/') && method === 'GET') {
     const gameId = path.split('/')[3];
     const topScores = (inMemoryCache.leaderboards[gameId] || []).slice(0, 10);
-    return sendJson(res, 200, { gameId, leaderboard: topScores });
+    return sendJson(req, res, 200, { gameId, leaderboard: topScores });
   }
 
   // Route: Submit Contact Inquiry
@@ -122,7 +140,7 @@ const server = http.createServer(async (req, res) => {
     try {
       const data = await parseJsonBody(req);
       if (!data.name || !data.email || !data.message) {
-        return sendJson(res, 400, { error: 'Name, email, and message are required' });
+        return sendJson(req, res, 400, { error: 'Name, email, and message are required' });
       }
 
       const inquiry = {
@@ -135,14 +153,14 @@ const server = http.createServer(async (req, res) => {
       };
 
       inMemoryCache.inquiries.push(inquiry);
-      return sendJson(res, 201, { success: true, inquiryId: inquiry.inquiryId });
+      return sendJson(req, res, 201, { success: true, inquiryId: inquiry.inquiryId });
     } catch (err) {
-      return sendJson(res, 400, { error: 'Invalid contact payload' });
+      return sendJson(req, res, 400, { error: 'Invalid contact payload' });
     }
   }
 
   // 404 Fallback
-  return sendJson(res, 404, { error: 'Endpoint not found' });
+  return sendJson(req, res, 404, { error: 'Endpoint not found' });
 });
 
 if (require.main === module) {
